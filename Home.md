@@ -62,38 +62,44 @@ Web网站的设计实现与攻击：任务分为两部分，同组部分同学�
 查看历史：点击历史按钮，显示用户近期转入转出记录
 后端接口
 交互字段：
-    $_GET = [
-            'action' => 'register',
-            'user' => 'hahaha',
-            'password' => '666',
-            'email' => 'hahaha@pku.edu.cn',
-    ];
+
+`    $_GET = [```
+            ```'action' => 'register',```
+            ```'user' => 'hahaha',```
+            ```'password' => '666',```
+            ```'email' => 'hahaha@pku.edu.cn',```
+    ```];`
+
 action用来决定调用register、login、query_amount中的哪一个函数
 
 register接收’user’,’password’,’email’字段，返回值为
-        $result = [
-                'user' => $same_user_num == 0, 
-                'email' => $same_email_num == 0
-        ];
+
+`        $result = [`
+                `'user' => $same_user_num == 0, `
+                `'email' => $same_email_num == 0`
+        `];`
+
 返回值中user若为true表示该用户名可以用来注册，email若为true表示该邮箱可以用来注册
 
 login接收‘user’,’password’字段，返回值为
-$ret = ['success' => True];
+`$ret = ['success' => True];`
 返回值中success若为true表示登陆成功
 
 query_amount接收’user’字段，返回值为
-        if (mysqli_num_rows($res) == 1) {
-            $row = mysqli_fetch_assoc($res);
-            $result = ['success' => True, 'amount' => $row["amount"]];
-        } else {
-            $result = ['success' => False, 'amount' => -1];
-        }
+
+`        if (mysqli_num_rows($res) == 1) {`
+            `$row = mysqli_fetch_assoc($res);`
+            `$result = ['success' => True, 'amount' => $row["amount"]];`
+        `} else {`
+            `$result = ['success' => False, 'amount' => -1];`
+        `}`
+
 若查询成功，返回值中success为true，amount为钱数
 ***注意***
 需要限制query_amount只有在确认用户登录后才能调用（使用cookie？）
 
 query_history接收’user’字段，返回值为
-$result = ['state' => '0', 'table' => $table];
+`$result = ['state' => '0', 'table' => $table];`
 state为1时表示暂时没有记录，为0表示返回正常，表table中包括‘time’,’src_user’,’dst_user’,’trans_money’,’curr_money’字段，为2表示出现异常错误
 
 transfer接收’src_user’,’dst_user’,‘amount’字段
@@ -102,7 +108,7 @@ transfer接收’src_user’,’dst_user’,‘amount’字段
 攻击设计
 sql注入的攻击方式
 1、 在登陆时对于输入的用户名$user和密码$password，服务器会组织成：
-   "SELECT * FROM Guests WHERE user='$user' AND password='$password'"     
+  ` "SELECT * FROM Guests WHERE user='$user' AND password='$password'"   `  
 那么在$user里添加SQL注释符'#'就可以将AND及之后的password判断屏蔽掉，让数据库直接返回用户名相同即可的用户条目：
 如对于用户qikahh，密码为666，正常登录过程如下：
 
