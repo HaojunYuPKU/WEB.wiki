@@ -1,5 +1,5 @@
-____计算机网络与WEB技术 实验设计
-Web网站的设计实现与攻击：任务分为两部分，同组部分同学设计并创建一个Web网站，可静态和动态发布相应信息；同组其他同学对Web网页进行攻击并篡改相应内容；
+计算机网络与WEB技术 实验设计
+Web网站的设计实现与攻击:任务分为两部分，同组部分同学设计并创建一个Web网站，可静态和动态发布相应信息；同组其他同学对Web网页进行攻击并篡改相应内容；
 
 实验设计
 实验目的
@@ -131,12 +131,61 @@ url：http://152.136.160.109:8099/bankpage.html?name=superman&money=349600
 刷新后个人信息泄露
 sql注入的防御方式
 1. 用hash函数将所有用户名和密码都变成密文；但是如果攻击者知道hash函数，还是有可能设计对应的攻击
+
+`$user = $_GET['user'];`
+`$email = hash("crc32", $_GET['email']);`
+`$password = hash("sha256", $_GET['password']);`
+
 2. 使用sql参数化查询；无论用户名是什么都会被sql识别为变量而不是语句，所以sql攻击完全无法实现
+使用时将SQL查询中所有待填参数用括号约束
+$user_sql = "SELECT user FROM Guests WHERE (user=?) AND (password=?)";
+并将用户输入参数依次填入
+
+`if ($stmt = mysqli_prepare($conn, $user_sql)) {`
+`$stmt->bind_param("ss",$user,$password);`
+`$stmt->execute();`
+`$stmt->bind_result($user_list);`
+`$success_login = mysqli_stmt_fetch($stmt);`
+`$stmt->close();`
+        `}`
+
+防御后无法通过#忽略参数：
+
+防御对直接替换SQL参数的攻击，在每次刷新页面时将SQL输入参数用登录时保存的cookie值覆盖，以用户名为例
+`user_name = getCookie("user");`
+刷新后的结果只会显示登录用户信息
 
 
 XSS的攻击方式
 跨站脚本需要嵌入在html页面显示区域中才会被触发，而设计的转账网站只有用户名信息是用户自由输入并嵌入在显示区域的。因此设计用户名为一段html内嵌script代码，用以触发alert功能，获取用户信息。
 
+存储型XSS脚本需要嵌入在html页面显示区域中才会被触发，而设计的转账网站只有用户名信息是用户自由输入并嵌入在显示区域的。因此设计用户名为一段html内嵌script代码，用以触发alert功能，获取用户信息。
+简化实验目标为：在被攻击方登录下，通过诱导其向攻击方转账，弹框显示被攻击方cookie信息。即希望触发的js代码为：
+`alert(document.cookie);`
+设计攻击方对应用户名为：
+`getcookie<script>alert(document.cookie);</script>`
+利用qikahh账号转账时就会暴露用户名和密码：
+
+
+XSS的防御方式
+html中可以通过转义字符破环脚本的可执行性
+`
+function escapeHTML(str) {
+     return str.replace(/[&<>'"]/g, tag =>({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+            }[tag] || tag)
+    );}
+`
+将数据库提取的用户名先通过escapeHTML函数转换，转账结果可以正常显示
+
+恶意URL识别
+正如前文所提到，用户可以通过SQL或者XSS的方式对网站进行攻击，所以针对于此，我们希望对URL进行识别，传统的机器学习方法包括SVM、决策树、逻辑回归等，在这里，我们使用深度学习模型：长短时记忆循环神经网络（LSTM），对URL进行分类，隔离掉“坏”的URL，使得我们的网站更安全。
+我们寻找了关于good queries与bad queries的数据集，其中好的查询有10万，坏的有5万，过滤掉长度不在[7, 150]之中的数据，最终训练数据共114646条，验证集与训练集各14331条。
+经过10个epoch的训练，他在验证集上的准确率达到了77.56%，且最终测试集的准确率也在78%左右，我们认为能够对防止网站被攻击提供一定的支持。
 
 
 
