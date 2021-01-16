@@ -88,14 +88,14 @@ Web网站的设计实现与攻击:任务分为两部分，同组部分同学设�
 查看历史：点击历史按钮，显示用户近期转入转出记录
 ## 后端接口
 交互字段：
-`
+``
 $_GET = [
             'action' => 'register',
             'user' => 'hahaha',
             'password' => '666',
             'email' => 'hahaha@pku.edu.cn',
     ];
-`
+``
 
 
 action用来决定调用register、login、query_amount中的哪一个函数
