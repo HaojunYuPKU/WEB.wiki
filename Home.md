@@ -101,12 +101,12 @@ $_GET = [
 action用来决定调用register、login、query_amount中的哪一个函数
 
 register接收’user’,’password’,’email’字段，返回值为
-
-`        $result = [
-                'user' => $same_user_num == 0, 
-                'email' => $same_email_num == 0
-        ];`
-
+```
+$result = [
+        'user' => $same_user_num == 0, 
+        'email' => $same_email_num == 0
+    ];
+```
 返回值中user若为true表示该用户名可以用来注册，email若为true表示该邮箱可以用来注册
 
 login接收‘user’,’password’字段，返回值为
@@ -114,14 +114,14 @@ login接收‘user’,’password’字段，返回值为
 返回值中success若为true表示登陆成功
 
 query_amount接收’user’字段，返回值为
-
-`        if (mysqli_num_rows($res) == 1) {
-            $row = mysqli_fetch_assoc($res);
-            $result = ['success' => True, 'amount' => $row["amount"]];
-        } else {
-            $result = ['success' => False, 'amount' => -1];
-        }`
-
+```
+if (mysqli_num_rows($res) == 1) {
+    $row = mysqli_fetch_assoc($res);
+    $result = ['success' => True, 'amount' => $row["amount"]];
+} else {
+    $result = ['success' => False, 'amount' => -1];
+    }
+```
 若查询成功，返回值中success为true，amount为钱数
 ***注意***
 需要限制query_amount只有在确认用户登录后才能调用（使用cookie？）
@@ -157,24 +157,24 @@ url：http://152.136.160.109:8099/bankpage.html?name=superman&money=349600
 刷新后个人信息泄露
 ## sql注入的防御方式
 1. 用hash函数将所有用户名和密码都变成密文；但是如果攻击者知道hash函数，还是有可能设计对应的攻击
-
-`$user = $_GET['user'];`
-`$email = hash("crc32", $_GET['email']);`
-`$password = hash("sha256", $_GET['password']);`
-
+```
+$user = $_GET['user'];
+$email = hash("crc32", $_GET['email']);
+$password = hash("sha256", $_GET['password']);
+```
 2. 使用sql参数化查询；无论用户名是什么都会被sql识别为变量而不是语句，所以sql攻击完全无法实现
 使用时将SQL查询中所有待填参数用括号约束
 $user_sql = "SELECT user FROM Guests WHERE (user=?) AND (password=?)";
 并将用户输入参数依次填入
-
-`if ($stmt = mysqli_prepare($conn, $user_sql)) {`
-`$stmt->bind_param("ss",$user,$password);`
-`$stmt->execute();`
-`$stmt->bind_result($user_list);`
-`$success_login = mysqli_stmt_fetch($stmt);`
-`$stmt->close();`
-        `}`
-
+```
+if ($stmt = mysqli_prepare($conn, $user_sql)) {
+$stmt->bind_param("ss",$user,$password);
+$stmt->execute();
+$stmt->bind_result($user_list);
+$success_login = mysqli_stmt_fetch($stmt);
+$stmt->close();
+    }
+```
 防御后无法通过#忽略参数：
 
 防御对直接替换SQL参数的攻击，在每次刷新页面时将SQL输入参数用登录时保存的cookie值覆盖，以用户名为例
@@ -195,7 +195,7 @@ $user_sql = "SELECT user FROM Guests WHERE (user=?) AND (password=?)";
 
 ## XSS的防御方式
 html中可以通过转义字符破环脚本的可执行性
-`
+```
 function escapeHTML(str) {
      return str.replace(/[&<>'"]/g, tag =>({
             '&': '&amp;',
@@ -205,7 +205,8 @@ function escapeHTML(str) {
             '"': '&quot;'
             }[tag] || tag)
     );}
-`
+```
+
 将数据库提取的用户名先通过escapeHTML函数转换，转账结果可以正常显示
 
 # 恶意URL识别
