@@ -1,4 +1,4 @@
-计算机网络与WEB技术 实验设计
+____计算机网络与WEB技术 实验设计
 Web网站的设计实现与攻击：任务分为两部分，同组部分同学设计并创建一个Web网站，可静态和动态发布相应信息；同组其他同学对Web网页进行攻击并篡改相应内容；
 
 实验设计
@@ -62,22 +62,24 @@ Web网站的设计实现与攻击：任务分为两部分，同组部分同学�
 查看历史：点击历史按钮，显示用户近期转入转出记录
 后端接口
 交互字段：
-
-`    $_GET = [
+`
+$_GET = [
             'action' => 'register',
             'user' => 'hahaha',
             'password' => '666',
             'email' => 'hahaha@pku.edu.cn',
-    ];`
+    ];
+`
+
 
 action用来决定调用register、login、query_amount中的哪一个函数
 
 register接收’user’,’password’,’email’字段，返回值为
 
-`        $result = [`
-                `'user' => $same_user_num == 0, `
-                `'email' => $same_email_num == 0`
-        `];`
+`        $result = [
+                'user' => $same_user_num == 0, 
+                'email' => $same_email_num == 0
+        ];`
 
 返回值中user若为true表示该用户名可以用来注册，email若为true表示该邮箱可以用来注册
 
@@ -87,12 +89,12 @@ login接收‘user’,’password’字段，返回值为
 
 query_amount接收’user’字段，返回值为
 
-`        if (mysqli_num_rows($res) == 1) {`
-            `$row = mysqli_fetch_assoc($res);`
-            `$result = ['success' => True, 'amount' => $row["amount"]];`
-        `} else {`
-            `$result = ['success' => False, 'amount' => -1];`
-        `}`
+`        if (mysqli_num_rows($res) == 1) {
+            $row = mysqli_fetch_assoc($res);
+            $result = ['success' => True, 'amount' => $row["amount"]];
+        } else {
+            $result = ['success' => False, 'amount' => -1];
+        }`
 
 若查询成功，返回值中success为true，amount为钱数
 ***注意***
@@ -119,7 +121,8 @@ sql注入的攻击方式
 2、 在正常登录之后，服务器对于其后的命令都默认合法，不会再次验证用户身份，这就引入了可以通过更改url参数，从而登录他人账号的漏洞：
 当使用qikahh的身份登录后，主页如下
 
-可以看到url中通过参数保存了登录信息。那么假如修改name为他人账号，如superman：
+可以看到url中通过参数保存了登录信息。那么假如修改name为他人账号，如superman:
+
 url：http://152.136.160.109:8099/bankpage.html?name=superman&money=349600
 页面显示将如下：
 
